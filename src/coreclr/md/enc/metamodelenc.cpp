@@ -86,6 +86,18 @@ CMiniMdRW::ApplyTableDelta(
         }
         IfNullGo(pRec);
         _ASSERTE(iRid == newRid);
+
+        // Invalidate any lookup hash table for this table. AddRecord marks the table as
+        // unsorted and invalidates the virtual sort map, but it does not invalidate the
+        // lookup hash tables (m_pLookUpHashes) used by GenericFindWithHash for tokenless
+        // tables like FieldRVA. Without this invalidation, subsequent lookups after a second
+        // (or later) EnC delta would use a stale hash table that doesn't include the newly
+        // added records, causing lookups to fail.
+        if (m_pLookUpHashes[ixTbl] != NULL)
+        {
+            delete m_pLookUpHashes[ixTbl];
+            m_pLookUpHashes[ixTbl] = NULL;
+        }
     }
     else
     {   // Updated record.
