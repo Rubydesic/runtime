@@ -461,6 +461,7 @@ namespace System.Reflection.Metadata
                     Assert.Equal("0", strlit);
                 }
 
+                // First delta: add new FieldRVA-backed fields
                 ApplyUpdateUtil.ApplyUpdate(assm);
 
                 {
@@ -474,6 +475,20 @@ namespace System.Reflection.Metadata
                     Assert.Equal(6, utf8ros.Length);
                     var strlit = ApplyUpdate.Test.AddFieldRVA.StringLiteral();
                     Assert.Equal("1234567", strlit);
+                }
+
+                // Second delta: update existing FieldRVA-backed fields with new data
+                ApplyUpdateUtil.ApplyUpdate(assm);
+
+                {
+                    var lrosLen = ApplyUpdate.Test.AddFieldRVA.LocalReadOnlySpan();
+                    Assert.Equal(4, lrosLen);
+                    var mfaLen = ApplyUpdate.Test.AddFieldRVA.MemberFieldArray();
+                    Assert.Equal(5, mfaLen);
+                    var utf8ros = ApplyUpdate.Test.AddFieldRVA.Utf8LiteralReadOnlySpan();
+                    Assert.Equal(12, utf8ros.Length);
+                    var strlit = ApplyUpdate.Test.AddFieldRVA.StringLiteral();
+                    Assert.Equal("1234567890ABCDE", strlit);
                 }
             });
         }

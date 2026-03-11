@@ -3,6 +3,10 @@
     {
       "document": "AddFieldRVA.cs",
       "update": "AddFieldRVA_v1.cs"
+    },
+    {
+      "document": "AddFieldRVA.cs",
+      "update": "AddFieldRVA_v2.cs"
     }
   ]
 }

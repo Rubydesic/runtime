@@ -259,7 +259,7 @@ HRESULT EditAndContinueModule::ApplyEditAndContinue(
 
             case mdtFieldDef:
 
-                // FieldDef token - add a new field
+                // FieldDef token - update an existing field's RVA data, or add a new field
 
 #ifdef LOGGING
                 if (LoggingEnabled())
@@ -274,15 +274,33 @@ HRESULT EditAndContinueModule::ApplyEditAndContinue(
                 }
 #endif // LOGGING
 
+                DWORD dwFlags;
+                IfFailRet(pMDImport->GetFieldDefProps(token, &dwFlags));
+
                 pFieldDesc = LookupFieldDef(token);
                 if (pFieldDesc)
                 {
-                    // Field already exists - just ignore for now
+                    // Field already exists - update FieldRVA data if applicable
+                    if (IsFdHasFieldRVA(dwFlags))
+                    {
+                        LOG((LF_ENC, LL_INFO10000, "EACM::AEAC: Updating existing FieldRVA\n"));
+
+                        ULONG dwFieldRVA;
+                        IfFailRet(pMDImport->GetFieldRVA(token, &dwFieldRVA));
+
+                        if (dwFieldRVA >= cbDeltaIL)
+                        {
+                            LOG((LF_ENC, LL_INFO10000, "EACM::AEAC: Failure RVA of %u with cbDeltaIL %u\n", dwFieldRVA, cbDeltaIL));
+                            IfFailRet(E_INVALIDARG);
+                        }
+
+                        SetDynamicRvaField(token, (TADDR)(&pLocalILMemory[dwFieldRVA]));
+
+                        // Ensure the field descriptor uses the dynamic RVA lookup path.
+                        pFieldDesc->SetDynamicRVA();
+                    }
                     continue;
                 }
-
-                DWORD dwFlags;
-                IfFailRet(pMDImport->GetFieldDefProps(token, &dwFlags));
 
                 if (IsFdHasFieldRVA(dwFlags))
                 {

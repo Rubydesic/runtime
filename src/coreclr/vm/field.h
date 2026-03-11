@@ -257,8 +257,10 @@ public:
     {
         LIMITED_METHOD_CONTRACT;
 
-        // The FIELD_OFFSET_DYNAMIC_RVA is a special case for EnC added fields when the
-        // type they are on is not yet loaded.
+        // The FIELD_OFFSET_DYNAMIC_RVA is a special case for fields whose RVA data
+        // is stored in the dynamic map (e.g., EnC added fields when the type they are
+        // on is not yet loaded, or existing fields whose FieldRVA data has been updated
+        // by a subsequent EnC delta).
         m_dwOffset = FIELD_OFFSET_DYNAMIC_RVA;
     }
 
